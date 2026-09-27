@@ -1,0 +1,78 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: cs-gateway
+  cloud:
+    nacos:
+      discovery:
+        server-addr: ${CS_NACOS_ADDR:127.0.0.1:8848}
+    gateway:
+      discovery:
+        locator:
+          enabled: false
+      globalcors:
+        add-to-simple-url-handler-mapping: true
+        cors-configurations:
+          '[/**]':
+            allowedOriginPatterns: "*"
+            allowedMethods: "*"
+            allowedHeaders: "*"
+            allowCredentials: true
+            maxAge: 3600
+      routes:
+        # 用户/认证/文件上传
+        - id: cs-user
+          uri: lb://cs-user
+          predicates:
+            - Path=/api/v1/auth/**,/api/v1/common/**,/api/v1/user/profile/**,/files/**
+
+        # 交易：时段、订单、支付回调（放在 market 之前，避免 /user/stalls/** 被 market 截胡）
+        - id: cs-trade
+          order: -10
+          uri: lb://cs-trade
+          predicates:
+            - Path=/api/v1/merchant/slots/**,/api/v1/merchant/orders/**,/api/v1/merchant/statistics/**,/api/v1/merchant/refunds/**,/api/v1/merchant/finance/**,/api/v1/user/orders/**,/api/v1/user/refunds/**,/api/v1/user/finance/**,/api/v1/admin/refunds/**,/api/v1/admin/finance/**,/api/v1/user/stalls/*/slots,/api/v1/open/pay/**
+
+        # 商品：商品管理、搜索、摊位商品
+        - id: cs-product
+          order: -10
+          uri: lb://cs-product
+          predicates:
+            - Path=/api/v1/merchant/products/**,/api/v1/user/search/**,/api/v1/user/products/**,/api/v1/user/stalls/*/products,/api/v1/admin/search/**
+
+        # 营销：券、活动、笔记、关注、榜单
+        - id: cs-marketing
+          uri: lb://cs-marketing
+          predicates:
+            - Path=/api/v1/merchant/coupons/**,/api/v1/merchant/activities/**,/api/v1/user/coupons/**,/api/v1/user/posts/**,/api/v1/user/follows/**,/api/v1/user/rank/**,/api/v1/user/activities/**,/api/v1/admin/posts/**
+
+        # 治理：信用、看板
+        - id: cs-governance
+          uri: lb://cs-governance
+          predicates:
+            - Path=/api/v1/admin/dashboard/**,/api/v1/admin/credit/**
+
+        # 运维：AIDBA
+        - id: cs-ops
+          uri: lb://cs-ops
+          predicates:
+            - Path=/api/v1/admin/ops/**
+
+        # 市集/摊位：放在最后，兜底 /user/markets、/user/stalls
+        - id: cs-market
+          uri: lb://cs-market
+          predicates:
+            - Path=/api/v1/admin/markets/**,/api/v1/admin/zones/**,/api/v1/admin/stalls/**,/api/v1/admin/certificates/**,/api/v1/merchant/apply/**,/api/v1/merchant/stall/**,/api/v1/merchant/attendance/**,/api/v1/merchant/subscription/**,/api/v1/user/markets/**,/api/v1/user/stalls/**
+
+cs:
+  gateway:
+    jwt-secret: ${CS_JWT_SECRET:change-me-please-32-bytes-minimum-000}
+  jwt:
+    secret: ${CS_JWT_SECRET:change-me-please-32-bytes-minimum-000}
+
+logging:
+  level:
+    org.springframework.cloud.gateway: info
+    com.cloudstalls: info
