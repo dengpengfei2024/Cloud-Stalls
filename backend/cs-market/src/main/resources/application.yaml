@@ -1,0 +1,81 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: cs-market
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://${CS_DB_HOST:127.0.0.1}:${CS_DB_PORT:3306}/${CS_DB_NAME:cloud_stalls}?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    username: ${CS_DB_USER:root}
+    password: ${CS_DB_PASSWORD:}
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+  data:
+    redis:
+      host: ${CS_REDIS_HOST:127.0.0.1}
+      port: ${CS_REDIS_PORT:6379}
+      password: ${CS_REDIS_PASSWORD:}
+      database: 0
+      lettuce:
+        pool:
+          max-active: 16
+          max-idle: 8
+          min-idle: 1
+  rabbitmq:
+    host: ${CS_MQ_HOST:127.0.0.1}
+    port: ${CS_MQ_PORT:5672}
+    username: ${CS_MQ_USER:guest}
+    password: ${CS_MQ_PASSWORD:guest}
+    virtual-host: ${CS_MQ_VHOST:/}
+    publisher-confirm-type: correlated
+    publisher-returns: true
+    template:
+      mandatory: true
+    listener:
+      simple:
+        acknowledge-mode: manual
+  cloud:
+    nacos:
+      discovery:
+        server-addr: ${CS_NACOS_ADDR:127.0.0.1:8848}
+    openfeign:
+      client:
+        config:
+          default:
+            connect-timeout: 3000
+            read-timeout: 5000
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    banner: false
+    db-config:
+      id-type: auto
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+cs:
+  jwt:
+    secret: ${CS_JWT_SECRET:change-me-please-32-bytes-minimum-000}
+  auth:
+    internal-token: ${CS_INTERNAL_TOKEN:change-me-internal-token}
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+
+logging:
+  level:
+    com.cloudstalls: info
+  pattern:
+    console: "%d{HH:mm:ss.SSS} [%thread] %-5level [%X{traceId}] %logger{36} - %msg%n"
