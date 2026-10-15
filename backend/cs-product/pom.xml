@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.cloudstalls</groupId>
+        <artifactId>cloud-stalls</artifactId>
+        <version>1.0.0</version>
+    </parent>
+
+    <artifactId>cs-product</artifactId>
+    <name>cs-product</name>
+    <description>鍟嗗搧涓庢悳绱細鍟嗗搧绠＄悊銆佹憡浣嶅晢鍝併€佸叧閿瘝鎼滅储</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.cloudstalls</groupId>
+            <artifactId>cs-common</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.cloudstalls</groupId>
+            <artifactId>cs-api</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-loadbalancer</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+        <!-- ES 7.12 低阶 RestClient：不依赖 Spring Data ES，避免版本兼容问题 -->
+        <dependency>
+            <groupId>org.elasticsearch.client</groupId>
+            <artifactId>elasticsearch-rest-client</artifactId>
+            <version>${elasticsearch.client.version}</version>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>
