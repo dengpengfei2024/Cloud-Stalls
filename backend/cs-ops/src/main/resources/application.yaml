@@ -1,0 +1,67 @@
+server:
+  port: 8087
+
+spring:
+  application:
+    name: cs-ops
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://${CS_DB_HOST:127.0.0.1}:${CS_DB_PORT:3306}/${CS_DB_NAME:cloud_stalls}?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    username: ${CS_DB_USER:root}
+    password: ${CS_DB_PASSWORD:}
+    hikari:
+      maximum-pool-size: 8
+      minimum-idle: 1
+  data:
+    redis:
+      host: ${CS_REDIS_HOST:127.0.0.1}
+      port: ${CS_REDIS_PORT:6379}
+      password: ${CS_REDIS_PASSWORD:}
+      database: 0
+  cloud:
+    nacos:
+      discovery:
+        server-addr: ${CS_NACOS_ADDR:127.0.0.1:8848}
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    banner: false
+    db-config:
+      id-type: auto
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+cs:
+  jwt:
+    secret: ${CS_JWT_SECRET:change-me-please-32-bytes-minimum-000}
+  auth:
+    internal-token: ${CS_INTERNAL_TOKEN:change-me-internal-token}
+
+# AI 能力预留：接入 Spring AI 时开启（DEEPSEEK_API_KEY / AI_DASHSCOPE_API_KEY 从环境变量读取）
+# spring:
+#   ai:
+#     openai:
+#       api-key: ${DEEPSEEK_API_KEY}
+#       base-url: https://api.deepseek.com
+#       chat:
+#         options:
+#           model: deepseek-chat
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+
+logging:
+  level:
+    com.cloudstalls: info
+  pattern:
+    console: "%d{HH:mm:ss.SSS} [%thread] %-5level [%X{traceId}] %logger{36} - %msg%n"
